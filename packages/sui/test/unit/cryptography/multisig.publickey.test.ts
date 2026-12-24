@@ -117,6 +117,42 @@ describe('Publickey', () => {
 		).toThrowError(new Error(`Max number of signers in a multisig is ${MAX_SIGNER_IN_MULTISIG}`));
 	});
 
+	it('`fromPublicKeys()` should validate the values it serializes', async () => {
+		// Values read from JSON or a form can be strings. BCS serializes them as numbers.
+		const weight = '5' as unknown as number;
+
+		expect(() =>
+			MultiSigPublicKey.fromPublicKeys({
+				threshold: 20,
+				publicKeys: [
+					{ publicKey: pk1, weight },
+					{ publicKey: pk2, weight },
+				],
+			}),
+		).toThrowError(new Error('Unreachable threshold'));
+
+		// A missing weight or threshold serializes as 0.
+		expect(() =>
+			MultiSigPublicKey.fromPublicKeys({
+				threshold: 1,
+				publicKeys: [
+					{ publicKey: pk1, weight: 1 },
+					{ publicKey: pk2, weight: undefined as unknown as number },
+				],
+			}),
+		).toThrowError(new Error('Invalid weight'));
+
+		expect(() =>
+			MultiSigPublicKey.fromPublicKeys({
+				threshold: undefined as unknown as number,
+				publicKeys: [
+					{ publicKey: pk1, weight: 1 },
+					{ publicKey: pk2, weight: 1 },
+				],
+			}),
+		).toThrowError(new Error('Invalid threshold'));
+	});
+
 	it('`constructor()` should create multisig correctly', async () => {
 		const multiSigPublicKey = MultiSigPublicKey.fromPublicKeys({
 			threshold: 3,

@@ -108,8 +108,9 @@ export class MultiSigPublicKey extends PublicKey {
 			this.rawBytes = value as Uint8Array<ArrayBuffer>;
 			this.multisigPublicKey = bcs.MultiSigPublicKey.parse(this.rawBytes);
 		} else {
-			this.multisigPublicKey = value;
 			this.rawBytes = bcs.MultiSigPublicKey.serialize(value).toBytes();
+			// Validate what BCS encoded, not the caller's values (non-number weights are coerced).
+			this.multisigPublicKey = bcs.MultiSigPublicKey.parse(this.rawBytes);
 		}
 		if (this.multisigPublicKey.threshold < 1) {
 			throw new Error('Invalid threshold');
